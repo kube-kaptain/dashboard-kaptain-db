@@ -1,0 +1,29 @@
+apiVersion: kaptain.org/1.39
+kind: kubernetes-bundle-docker-dockerfile
+metadata:
+  description: "The dashboard's db, Postgres run by a StatefulSet with volume claim."
+
+spec:
+  layers:
+    - layerset-cluster-use-project:[1.1]
+  global:
+    release:
+      versioning:
+        # The first two parts are Postgres's own version, from the Dockerfile's
+        # FROM line. The third counts releases of this project on that version.
+        maxParts: '3'
+        strategy: file-pattern-match
+        patternType: custom
+        source:
+          subPath: src/docker
+          fileName: Dockerfile
+          pattern: '^FROM docker\.io/library/postgres:([0-9]+\.[0-9]+)-trixie@sha256:[0-9a-f]{64}$'
+          prefixParts: '2'
+  main:
+    docker:
+      platform: linux/amd64,linux/arm64
+      dockerfile:
+        subPathLinuxAmd64: src/docker
+        subPathLinuxArm64: src/docker
+    hooks:
+      postDockerTests: .github/bin/test-docker-image.bash

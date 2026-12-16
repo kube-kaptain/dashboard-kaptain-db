@@ -1,0 +1,31 @@
+# The StatefulSet's governing Service: it gives the pod its stable name.
+# Clients use the plain Service, not this one.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${ProjectName}-headless
+  namespace: ${Environment}
+  labels:
+    app: ${ProjectName}
+    app.kubernetes.io/name: ${ProjectName}
+    app.kubernetes.io/version: "${Version}"
+    app.kubernetes.io/managed-by: Kaptain
+    app.kubernetes.io/part-of: ${ProductName}
+    kaptain.org/environment: ${Environment}
+    kaptain.org/product: ${ProductName}
+    kaptain.org/project-name: ${ProjectName}
+    kaptain.org/version: "${Version}"
+    kaptain.org/owner: kube-kaptain
+  annotations:
+    kaptain.org/source-repository: kube-kaptain/dashboard-kaptain-db
+    kaptain.org/generated-by: Hand-authored
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: ${ProjectName}
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+      protocol: TCP
