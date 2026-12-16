@@ -1,0 +1,158 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ${ProjectName}
+  namespace: ${Environment}
+  labels:
+    app: ${ProjectName}
+    app.kubernetes.io/name: ${ProjectName}
+    app.kubernetes.io/version: "${Version}"
+    app.kubernetes.io/managed-by: Kaptain
+    app.kubernetes.io/part-of: ${ProductName}
+    kaptain.org/environment: ${Environment}
+    kaptain.org/product: ${ProductName}
+    kaptain.org/project-name: ${ProjectName}
+    kaptain.org/version: "${Version}"
+    kaptain.org/owner: kube-kaptain
+  annotations:
+    kubectl.kubernetes.io/default-container: default-app
+    kaptain.org/source-repository: kube-kaptain/dashboard-kaptain-db
+    kaptain.org/generated-by: Hand-authored
+spec:
+  # One Postgres, with one volume. This is not a cluster: a second replica
+  # would be a second, separate database.
+  replicas: 1
+  revisionHistoryLimit: 10
+  serviceName: ${ProjectName}-headless
+  selector:
+    matchLabels:
+      app: ${ProjectName}
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: ${ProjectName}
+        app.kubernetes.io/name: ${ProjectName}
+        app.kubernetes.io/version: "${Version}"
+        app.kubernetes.io/managed-by: Kaptain
+        app.kubernetes.io/part-of: ${ProductName}
+        kaptain.org/environment: ${Environment}
+        kaptain.org/product: ${ProductName}
+        kaptain.org/project-name: ${ProjectName}
+        kaptain.org/version: "${Version}"
+        kaptain.org/owner: kube-kaptain
+      annotations:
+        kaptain.org/source-repository: kube-kaptain/dashboard-kaptain-db
+        kaptain.org/generated-by: Hand-authored
+    spec:
+      automountServiceAccountToken: false
+      # Long enough for Postgres to finish what it is doing and shut down
+      # cleanly, so that it does not have to recover when it next starts.
+      terminationGracePeriodSeconds: 120
+      # The image is built to start as the postgres user, 999, and never as
+      # root. The same is said here, so that it holds whatever the image
+      # says. fsGroup makes the volume writable by that user.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: default-app
+          image: ${DashboardKaptainDb/EnvironmentDockerRegistryAndNamespace}/${DockerImageName}:${DockerTag}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          env:
+            - name: POSTGRES_DB
+              value: dashboard
+            # The user Postgres makes with the database, and the only one it
+            # makes. It is for schema changes and is what the schema Jobs log
+            # in as. The api has a user of its own, which those Jobs make and
+            # which can only read and write rows. Its name is whatever the
+            # Secret gives.
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: ${ProjectName}
+                  key: schema-user
+            # For the probes, which ask as this user and of this database so
+            # that the server has no stranger to write in its log.
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: ${ProjectName}
+                  key: schema-user
+            - name: PGDATABASE
+              value: dashboard
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ${ProjectName}
+                  key: schema-password
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: ${DashboardKaptainDb/CpuRequest}
+              memory: ${DashboardKaptainDb/Memory}
+              ephemeral-storage: ${DashboardKaptainDb/EphemeralStorage}
+            limits:
+              memory: ${DashboardKaptainDb/Memory}
+              ephemeral-storage: ${DashboardKaptainDb/EphemeralStorage}
+          # pg_isready only asks whether the server is taking connections.
+          # It logs in as nobody and runs nothing.
+          startupProbe:
+            exec:
+              command: ["pg_isready", "--host=127.0.0.1", "--port=5432"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "--host=127.0.0.1", "--port=5432"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "--host=127.0.0.1", "--port=5432"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          volumeMounts:
+            # The image keeps its data under here, in a folder named for the
+            # major version, so a later major version starts in its own.
+            - name: data
+              mountPath: /var/lib/postgresql
+            # The root filesystem is read-only. These are the two places
+            # Postgres still has to write: its socket and lock, and scratch.
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 128Mi
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: ${DashboardKaptainDb/StorageSize}
