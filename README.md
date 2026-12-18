@@ -78,17 +78,32 @@ name and the Jobs make a user of that name; the one of the old name is left
 as it was.
 Changing the secret later does not change it in the database.
 
-And these, which have defaults:
 
-| Token                                                     | Default                 | What it is                                   |
-|-----------------------------------------------------------|-------------------------|----------------------------------------------|
-| `DashboardKaptainDb/StorageSize`                          | `10Gi`                  | The size of the volume claim                 |
-| `DashboardKaptainDb/CpuRequest`                           | `100m`                  | CPU requested                                |
-| `DashboardKaptainDb/Memory`                               | `512Mi`                 | Memory requested, and the limit              |
-| `DashboardKaptainDb/EphemeralStorage`                     | `256Mi`                 | Scratch disk requested, and the limit        |
-| `DashboardKaptainDb/EnvironmentDockerRegistryAndNamespace` | `ghcr.io/kube-kaptain`  | Where the image is pulled from               |
+## Configuration
 
-The volume uses the cluster's default storage class.
+| Token                                                      | Default                  | What it is                            |
+|------------------------------------------------------------|--------------------------|---------------------------------------|
+| `DashboardKaptainDb/StorageSize`                           | `10Gi`                   | The size of the volume claim          |
+| `DashboardKaptainDb/CpuRequest`                            | `100m`                   | CPU requested                         |
+| `DashboardKaptainDb/Memory`                                | `512Mi`                  | Memory requested, and the limit       |
+| `DashboardKaptainDb/EphemeralStorage`                      | `256Mi`                  | Scratch disk requested, and the limit |
+| `DashboardKaptainDb/EnvironmentDockerRegistryAndNamespace` | `ghcr.io/kube-kaptain`   | Where the image is pulled from        |
+| `DashboardKaptainDb/StorageClassName`                      | No default, **required** | The storage class of the volume claim |
+
+The storage class name must be provided, on AWS gp3 is a good choice. A
+database's disk is not something to leave up to luck and a default if there
+even is one. It is fixed for the life of the volume, but since the data in this
+database is essentially ephemeral you could change class by deleting and then
+recreating. Same goes for the passwords which once set are fixed - however in
+the case of the passwords you could manually change them to get that without a
+full replacement.
+
+The docker registry and namespace can work off defaults for getting started,
+however once you're up and running it's best to rehost the images for security
+and reliability, once you have simply override that configuration option with
+whatever values you need to get it pulling from your registry and repo. If that
+means patching in an image-pull-secret field you can easily do that using yq
+patch files processed by the environment build.
 
 
 ## Structure
