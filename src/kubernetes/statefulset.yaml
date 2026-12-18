@@ -153,6 +153,7 @@ spec:
       spec:
         accessModes:
           - ReadWriteOnce
+        storageClassName: ${DashboardKaptainDb/StorageClassName}
         resources:
           requests:
             storage: ${DashboardKaptainDb/StorageSize}
