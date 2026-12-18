@@ -10,6 +10,6 @@
 # The digest is the multi-platform index the tag named when committed and the
 # last release ran. Docker pushes the tag again whenever it rebuilds the image,
 # and the build then stops until this is adjusted to match.
-FROM docker.io/library/postgres:18.7-trixie@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
+FROM docker.io/library/postgres:18.7-trixie@sha256:ee424c089b6914364967a22e5a14775073126c4ac9e6b4b2e377d48dfea46f4f
 
 USER 999:999
