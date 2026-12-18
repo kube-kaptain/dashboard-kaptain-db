@@ -82,7 +82,7 @@ Changing the secret later does not change it in the database.
 |------------------------------------------------------------|--------------------------|---------------------------------------|
 | `DashboardKaptainDb/StorageSize`                           | `10Gi`                   | The size of the volume claim          |
 | `DashboardKaptainDb/CpuRequest`                            | `100m`                   | CPU requested                         |
-| `DashboardKaptainDb/Memory`                                | `512Mi`                  | Memory requested, and the limit       |
+| `DashboardKaptainDb/Memory`                                | `240Mi`                  | Memory requested, and the limit       |
 | `DashboardKaptainDb/EphemeralStorage`                      | `256Mi`                  | Scratch disk requested, and the limit |
 | `DashboardKaptainDb/EnvironmentDockerRegistryAndNamespace` | `ghcr.io/kube-kaptain`   | Where the image is pulled from        |
 | `DashboardKaptainDb/StorageClassName`                      | No default, **required** | The storage class of the volume claim |
