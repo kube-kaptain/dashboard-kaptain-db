@@ -40,12 +40,12 @@ Carrying the data across is a job to plan, not something a release does.
 
 ## What Runs
 
-| Manifest                   | What it is                                                         |
-|----------------------------|--------------------------------------------------------------------|
-| `statefulset.yaml`         | One Postgres pod with its volume claim                             |
-| `service.yaml`             | Where the api and the schema Job connect: port 5432                |
-| `service-headless.yaml`    | The StatefulSet's governing Service                                |
-| `secret.template.yaml`     | The two users' passwords, filled when the environment deploys      |
+| Manifest                | What it is                                                    |
+|-------------------------|---------------------------------------------------------------|
+| `statefulset.yaml`      | One Postgres pod with its volume claim                        |
+| `service.yaml`          | Where the api and the schema Job connect: port 5432           |
+| `service-headless.yaml` | The StatefulSet's governing Service                           |
+| `secret.template.yaml`  | The two users' passwords, filled when the environment deploys |
 
 The database and its owner are both named `dashboard`.
 
@@ -62,12 +62,12 @@ set a group for the volume or add the two scratch mounts. Both are listed in
 
 Four secrets, none with a default:
 
-| Token                               | What it is                                               |
-|-------------------------------------|----------------------------------------------------------|
-| `DashboardKaptainDb/SchemaUser`     | The name of the user that makes schema changes           |
-| `DashboardKaptainDb/SchemaPassword` | Its password                                             |
-| `DashboardKaptainDb/ApiUser`        | The name of the user the api reads and writes rows as    |
-| `DashboardKaptainDb/ApiPassword`    | Its password                                             |
+| Token                               | What it is                                       |
+|-------------------------------------|--------------------------------------------------|
+| `DashboardKaptainDb/SchemaUser`     | The name of the user that makes schema changes   |
+| `DashboardKaptainDb/SchemaPassword` | Its password                                     |
+| `DashboardKaptainDb/ApiUser`        | The name of the user the api reads and writes as |
+| `DashboardKaptainDb/ApiPassword`    | Its password                                     |
 
 The two users must have different names.
 
