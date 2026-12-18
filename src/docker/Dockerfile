@@ -7,9 +7,9 @@
 # only under this project's manifests, and it satisfies a pod's
 # runAsNonRoot, which wants a numeric user that is not 0.
 #
-# The digest is the multi-platform index the tag named on 2026-12-16. Docker
-# pushes the tag again whenever it rebuilds the image, and the build then
-# stops until this is changed to match.
+# The digest is the multi-platform index the tag named when committed and the
+# last release ran. Docker pushes the tag again whenever it rebuilds the image,
+# and the build then stops until this is adjusted to match.
 FROM docker.io/library/postgres:18.7-trixie@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
 
 USER 999:999
