@@ -41,12 +41,12 @@ new major version therefore starts with an empty database, not a broken one.
 
 Manifests can be found in `src/kubernetes/` and are listed below.
 
-| Manifest                | Description                                                   |
-|-------------------------|---------------------------------------------------------------|
-| `statefulset.yaml`      | One Postgres pod with its volume claim                        |
-| `service.yaml`          | Where the api and the schema Job connect: port 5432           |
-| `service-headless.yaml` | The StatefulSet's governing Service                           |
-| `secret.template.yaml`  | The two users' passwords, filled when the environment deploys |
+| Manifest                | Description                                           |
+|-------------------------|-------------------------------------------------------|
+| `statefulset.yaml`      | One Postgres pod with its volume claim                |
+| `service.yaml`          | Where the api and the schema Job connect: port 5432   |
+| `service-headless.yaml` | The StatefulSet's governing Service                   |
+| `secret.template.yaml`  | The schema user's name and password, filled on deploy |
 
 The database and its owner are both named `dashboard`.
 
@@ -57,23 +57,17 @@ three places only, each a mount: its data, its socket folder and `/tmp`.
 
 ## Database Credentials
 
-Credentials for a DDL able schema user and a day to day read/write user for the API.
+Credentials for the DDL able schema user. They are the schema project's
+tokens, so they are set once and both use them.
 
-| Token                               | Description                                      |
-|-------------------------------------|--------------------------------------------------|
-| `DashboardKaptainDb/SchemaUser`     | The name of the user that makes schema changes   |
-| `DashboardKaptainDb/SchemaPassword` | Its password                                     |
-| `DashboardKaptainDb/ApiUser`        | The name of the user the api reads and writes as |
-| `DashboardKaptainDb/ApiPassword`    | Its password                                     |
-
-The two users must have different names.
+| Token                                       | Description                                    |
+|---------------------------------------------|------------------------------------------------|
+| `DashboardKaptainDbSchema/DatabaseUser`     | The name of the user that makes schema changes |
+| `DashboardKaptainDbSchema/DatabasePassword` | Its password                                   |
 
 Postgres takes the schema user's name and password only when it first
-creates the database. The api's user is made by the schema Jobs, which give
-it its password and its rights each time they run. Give the api's user a new
-name and the Jobs make a user of that name; the one of the old name is left
-as it was.
-Changing the secret later does not change it in the database.
+creates the database. Changing the secret later does not change it in the
+database.
 
 
 ## Configuration
