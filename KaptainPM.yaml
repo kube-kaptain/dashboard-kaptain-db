@@ -17,7 +17,7 @@ spec:
         source:
           subPath: src/docker
           fileName: Dockerfile
-          pattern: '^FROM docker\.io/library/postgres:([0-9]+\.[0-9]+)-trixie@sha256:[0-9a-f]{64}$'
+          pattern: '^FROM ghcr\.io/kube-kaptain/image/image-postgres:([0-9]+\.[0-9]+)\.[0-9]+@sha256:[0-9a-f]{64}$'
           prefixParts: '2'
   main:
     docker:
