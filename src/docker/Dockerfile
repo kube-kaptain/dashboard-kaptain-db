@@ -7,9 +7,9 @@
 # only under this project's manifests, and it satisfies a pod's
 # runAsNonRoot, which wants a numeric user that is not 0.
 #
-# The digest is the multi-platform index the tag named when committed and the
-# last release ran. Docker pushes the tag again whenever it rebuilds the image,
-# and the build then stops until this is adjusted to match.
-FROM docker.io/library/postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+# Consumes our in-house postgres retag for stability and layer cache efficiency
+#
+# The digest is for/from the multi-platform index/manifest.
+FROM ghcr.io/kube-kaptain/image/image-postgres:18.7.1@sha256:bdf8e705171bea5df0217d03560b9927bbd0874d6e1e724c2a2fa7874849af62
 
 USER 999:999

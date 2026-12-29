@@ -12,11 +12,12 @@ slow from CPU starvation raise the memory setting or CPU requests value.
 
 ## Image
 
-- Upstream: `docker.io/library/postgres`
-- Tag and digest: the `FROM` line of `src/docker/Dockerfile`
+- Upstream: `docker.io/library/postgres`, taken through
+  [image-postgres](https://github.com/kube-kaptain/image-postgres)
+- Version and digest: the `FROM` line of `src/docker/Dockerfile`
 
 The digest is that of the multi-platform index, so both architectures are
-pinned. To move to a newer build, change the tag and the digest together.
+pinned. To move to a newer build, change the version and the digest together.
 
 Upstream starts as root and steps down to the `postgres` user. The Dockerfile
 adds one line, `USER 999:999`, so the image starts as that user wherever it
